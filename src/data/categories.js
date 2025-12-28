@@ -1,0 +1,17 @@
+export const categories = [
+  "Action",
+  "Comedy",
+  "Horror",
+  "Romance",
+  "Sci-Fi",
+  "Thriller",
+  "Drama",
+  "Mystery",
+  "Animation",
+  "Family",
+  "Fantasy",
+  "Adventure",
+  "Crime",
+  "Documentary",
+  "History",
+];
