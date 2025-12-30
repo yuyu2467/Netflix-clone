@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useState } from "react";
 import { Route, Switch, Redirect } from "react-router-dom";
 import "./App.css";
 import MoviesPage from "./pages/moviespage/MoviesPage";
@@ -7,11 +7,25 @@ import CategoryPage from "./pages/categorypage/CategoryPage";
 import SignInPage from "./pages/signinpage/SignInPage";
 import { UserContext } from "./contexts/UserContext";
 import auth from "./firebase/firebaseConfig";
+import Message from "./components/message/Message";
 
 function App() {
   let user = useContext(UserContext);
+  const [sessionMessage, setSessionMessage] = useState(null);
+
+  const handleCloseMessage = () => {
+    setSessionMessage(null);
+  };
 
   React.useEffect(() => {
+    let sessionTimeout = null;
+
+    const endSession = () => {
+      setSessionMessage("Your session has ended due to age restriction.");
+      localStorage.removeItem("ageRestriction");
+      auth.signOut();
+    };
+
     const checkRestriction = () => {
       const restrictionData = localStorage.getItem("ageRestriction");
       if (restrictionData) {
@@ -21,28 +35,27 @@ function App() {
         const thirtyMinutes = 30 * 60 * 1000;
 
         if (timeElapsed >= thirtyMinutes) {
-          alert("Your session has ended due to age restriction.");
-          localStorage.removeItem("ageRestriction");
-          auth.signOut();
+          endSession();
         } else {
           const timeLeft = thirtyMinutes - timeElapsed;
-          setTimeout(() => {
-            alert("Your session has ended due to age restriction.");
-            localStorage.removeItem("ageRestriction");
-            auth.signOut();
-          }, timeLeft);
+          if (sessionTimeout) clearTimeout(sessionTimeout);
+          sessionTimeout = setTimeout(endSession, timeLeft);
         }
       }
     };
 
     checkRestriction();
-    // Re-check periodically in case of tab focus changes or local storage updates
     const interval = setInterval(checkRestriction, 60000);
-    return () => clearInterval(interval);
+
+    return () => {
+      clearInterval(interval);
+      if (sessionTimeout) clearTimeout(sessionTimeout);
+    };
   }, []);
 
   return (
     <div>
+      {sessionMessage && <Message message={sessionMessage} onClose={handleCloseMessage} />}
       <Switch>
         {!user ?
           <>
