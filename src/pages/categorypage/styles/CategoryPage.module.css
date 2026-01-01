@@ -17,6 +17,58 @@
     display: none;
 }
 
+.selectionContainer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    background-color: #141414;
+    color: white;
+    min-height: 100vh;
+}
+
+.categoryGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 20px;
+    width: 100%;
+    max-width: 800px;
+    margin: 20px 0;
+}
+
+.categoryCard {
+    padding: 20px;
+    background-color: #333;
+    border-radius: 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.categoryCard:hover {
+    transform: scale(1.05);
+}
+
+.categoryCard.selected {
+    background-color: #e50914;
+    border: 2px solid white;
+}
+
+.continueButton {
+    padding: 10px 20px;
+    border-radius: 4px;
+    border: none;
+    background-color: #e50914;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.continueButton:disabled {
+    background-color: #555;
+    cursor: not-allowed;
+}
+
 .category {
     margin: 100px 40px;
     margin-bottom: 0px;
