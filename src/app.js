@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useState } from "react";
 import { Route, Switch, Redirect } from "react-router-dom";
 import "./App.css";
 import MoviesPage from "./pages/moviespage/MoviesPage";
@@ -7,8 +7,10 @@ import CategoryPage from "./pages/categorypage/CategoryPage";
 import SignInPage from "./pages/signinpage/SignInPage";
 import { UserContext } from "./contexts/UserContext";
 import auth from "./firebase/firebaseConfig";
+import NotificationBanner from "./components/notificationBanner/NotificationBanner";
 
 function App() {
+  const [bannerMessage, setBannerMessage] = useState("");
   let user = useContext(UserContext);
 
   React.useEffect(() => {
@@ -21,13 +23,13 @@ function App() {
         const thirtyMinutes = 30 * 60 * 1000;
 
         if (timeElapsed >= thirtyMinutes) {
-          alert("Your session has ended due to age restriction.");
+          setBannerMessage("Your session has ended due to age restriction.");
           localStorage.removeItem("ageRestriction");
           auth.signOut();
         } else {
           const timeLeft = thirtyMinutes - timeElapsed;
           setTimeout(() => {
-            alert("Your session has ended due to age restriction.");
+            setBannerMessage("Your session has ended due to age restriction.");
             localStorage.removeItem("ageRestriction");
             auth.signOut();
           }, timeLeft);
@@ -43,6 +45,12 @@ function App() {
 
   return (
     <div>
+      {bannerMessage && (
+        <NotificationBanner
+          message={bannerMessage}
+          onClose={() => setBannerMessage("")}
+        />
+      )}
       <Switch>
         {!user ?
           <>
