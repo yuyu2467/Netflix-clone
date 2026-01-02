@@ -1,0 +1,44 @@
+.ageVerification {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-color: #111;
+    color: white;
+    text-align: center;
+}
+
+.ageVerification__container {
+    padding: 2rem;
+    border-radius: 8px;
+    background-color: #222;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+}
+
+.ageInput {
+    padding: 0.5rem;
+    margin: 1rem 0;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+    width: 100%;
+}
+
+.submitButton {
+    padding: 0.75rem 1.5rem;
+    border-radius: 4px;
+    border: none;
+    background-color: #e50914;
+    color: white;
+    font-size: 1rem;
+    cursor: pointer;
+    width: 100%;
+}
+
+.submitButton:hover {
+    background-color: #f6121d;
+}
+
+.error {
+    color: #e87c03;
+    margin-top: 0.5rem;
+}
