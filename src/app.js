@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useState, useContext, useEffect } from "react";
 import { Route, Switch, Redirect } from "react-router-dom";
 import "./App.css";
 import MoviesPage from "./pages/moviespage/MoviesPage";
@@ -7,39 +7,71 @@ import CategoryPage from "./pages/categorypage/CategoryPage";
 import SignInPage from "./pages/signinpage/SignInPage";
 import { UserContext } from "./contexts/UserContext";
 import auth from "./firebase/firebaseConfig";
+import AgeVerification from "./components/ageVerification/AgeVerification";
+import CategorySelection from "./components/categorySelection/CategorySelection";
 
 function App() {
   let user = useContext(UserContext);
 
-  React.useEffect(() => {
-    const checkRestriction = () => {
-      const restrictionData = localStorage.getItem("ageRestriction");
-      if (restrictionData) {
-        const { startTime } = JSON.parse(restrictionData);
-        const currentTime = new Date().getTime();
-        const timeElapsed = currentTime - startTime;
-        const thirtyMinutes = 30 * 60 * 1000;
+  const [onboardingStep, setOnboardingStep] = useState(() => {
+    const ageVerified = localStorage.getItem("ageRestriction");
+    const categoriesSelected = localStorage.getItem("selectedCategories");
+    if (!ageVerified) return "ageVerification";
+    if (!categoriesSelected) return "categorySelection";
+    return "completed";
+  });
 
-        if (timeElapsed >= thirtyMinutes) {
-          alert("Your session has ended due to age restriction.");
-          localStorage.removeItem("ageRestriction");
-          auth.signOut();
-        } else {
-          const timeLeft = thirtyMinutes - timeElapsed;
-          setTimeout(() => {
+  useEffect(() => {
+    const checkRestriction = () => {
+      const restrictionDataString = localStorage.getItem("ageRestriction");
+      if (restrictionDataString) {
+        const restrictionData = JSON.parse(restrictionDataString);
+        if (restrictionData.isMinor && restrictionData.startTime) {
+          const { startTime } = restrictionData;
+          const currentTime = new Date().getTime();
+          const timeElapsed = currentTime - startTime;
+          const thirtyMinutes = 30 * 60 * 1000;
+
+          if (timeElapsed >= thirtyMinutes) {
             alert("Your session has ended due to age restriction.");
             localStorage.removeItem("ageRestriction");
+            localStorage.removeItem("selectedCategories");
             auth.signOut();
-          }, timeLeft);
+            window.location.href = '/';
+          } else {
+            const timeLeft = thirtyMinutes - timeElapsed;
+            const timer = setTimeout(() => {
+              alert("Your session has ended due to age restriction.");
+              localStorage.removeItem("ageRestriction");
+              localStorage.removeItem("selectedCategories");
+              auth.signOut();
+              window.location.href = '/';
+            }, timeLeft);
+            return () => clearTimeout(timer);
+          }
         }
       }
     };
 
-    checkRestriction();
-    // Re-check periodically in case of tab focus changes or local storage updates
-    const interval = setInterval(checkRestriction, 60000);
-    return () => clearInterval(interval);
+    const cleanup = checkRestriction();
+    return cleanup;
   }, []);
+
+  const handleAgeVerified = () => {
+    setOnboardingStep("categorySelection");
+  };
+
+  const handleCategoriesSelected = () => {
+    setOnboardingStep("completed");
+  };
+
+  if (onboardingStep === "ageVerification") {
+    return <AgeVerification onAgeVerified={handleAgeVerified} />;
+  }
+
+  if (onboardingStep === "categorySelection") {
+    return <CategorySelection onCategoriesSelected={handleCategoriesSelected} />;
+  }
 
   return (
     <div>
@@ -69,6 +101,5 @@ function App() {
     </div>
   )
 }
-
 
 export default App;

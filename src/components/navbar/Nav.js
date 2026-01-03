@@ -30,6 +30,8 @@ function Nav(props) {
 
 
     const handleLogOut = () => {
+        localStorage.removeItem("ageRestriction");
+        localStorage.removeItem("selectedCategories");
         auth.signOut()
             .then(() => props.history.push("/"))
             .catch((err) => console.log(err));
