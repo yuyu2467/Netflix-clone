@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import auth from "../../firebase/firebaseConfig";
 import styles from "./styles/SignIn.module.css";
+import Message from "../message/Message";
 
 function Login(props) {
   let user = JSON.parse(localStorage.getItem("rememberedUser")) || {};
@@ -11,13 +12,21 @@ function Login(props) {
   let [age, setAge] = useState("");
   let [checked, setChecked] = useState(false);
   let [error, setError] = useState(undefined);
+  let [info, setInfo] = useState(undefined);
 
-  const showError = (error) => {
-    setError(error);
-    setTimeout(() => {
-      setError(undefined);
-    }, 5000);
-  };
+  useEffect(() => {
+    if (error) {
+      const timer = setTimeout(() => setError(undefined), 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [error]);
+
+  useEffect(() => {
+    if (info) {
+      const timer = setTimeout(() => setInfo(undefined), 10000);
+      return () => clearTimeout(timer);
+    }
+  }, [info]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -32,17 +41,22 @@ function Login(props) {
 
     if (props.method === "signUp") {
       if (!age) {
-        showError("Please enter your age.");
+        setError("Please enter your age.");
         return;
       }
       if (parseInt(age) < 18) {
         const currentTime = new Date().getTime();
         const restrictionData = {
           restricted: true,
-          startTime: currentTime
+          startTime: currentTime,
         };
-        localStorage.setItem("ageRestriction", JSON.stringify(restrictionData));
-        alert("You will be logged out automatically after 30 mins due to age restriction.");
+        localStorage.setItem(
+          "ageRestriction",
+          JSON.stringify(restrictionData)
+        );
+        setInfo(
+          "You will be logged out automatically after 30 mins due to age restriction."
+        );
       } else {
         localStorage.removeItem("ageRestriction");
       }
@@ -50,12 +64,12 @@ function Login(props) {
       auth
         .createUserWithEmailAndPassword(email, password)
         .then((res) => props.history.push("/movies"))
-        .catch((err) => showError(err.message));
+        .catch((err) => setError(err.message));
     } else {
       auth
         .signInWithEmailAndPassword(email, password)
         .then((res) => props.history.push("/movies"))
-        .catch((err) => showError(err.message));
+        .catch((err) => setError(err.message));
     }
   };
 
@@ -67,14 +81,8 @@ function Login(props) {
     <div className={styles.signIn} onSubmit={handleSubmit}>
       <h1>{props.method === "signIn" ? "Sign In" : "Sign Up"}</h1>
 
-      {error && (
-        <p className={styles.error}>
-          <span onClick={() => setError("")} className={styles.error__close}>
-            &#215;
-          </span>
-          {error}{" "}
-        </p>
-      )}
+      <Message message={error} onClose={() => setError(undefined)} type="error" />
+      <Message message={info} onClose={() => setInfo(undefined)} type="info" />
 
       <form className={styles.signIn__form}>
         <input
