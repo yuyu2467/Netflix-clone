@@ -14,9 +14,6 @@ function Login(props) {
 
   const showError = (error) => {
     setError(error);
-    setTimeout(() => {
-      setError(undefined);
-    }, 5000);
   };
 
   const handleSubmit = (e) => {
@@ -69,10 +66,15 @@ function Login(props) {
 
       {error && (
         <p className={styles.error}>
-          <span onClick={() => setError("")} className={styles.error__close}>
+          <button
+            type="button"
+            aria-label="Close error message"
+            onClick={() => setError(undefined)}
+            className={styles.error__close}
+          >
             &#215;
-          </span>
-          {error}{" "}
+          </button>
+          {error}
         </p>
       )}
 
