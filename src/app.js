@@ -1,17 +1,21 @@
-import React, { useContext } from "react";
+import React, { useState, useContext, useEffect } from "react";
 import { Route, Switch, Redirect } from "react-router-dom";
 import "./App.css";
 import MoviesPage from "./pages/moviespage/MoviesPage";
 import HomePage from "./pages/homepage/HomePage";
 import CategoryPage from "./pages/categorypage/CategoryPage";
 import SignInPage from "./pages/signinpage/SignInPage";
+import AgeVerification from "./components/ageVerification/AgeVerification";
+import CategorySelection from "./components/categorySelection/CategorySelection";
 import { UserContext } from "./contexts/UserContext";
 import auth from "./firebase/firebaseConfig";
 
 function App() {
-  let user = useContext(UserContext);
+  const user = useContext(UserContext);
+  const [ageVerified, setAgeVerified] = useState(localStorage.getItem("ageVerified") === "true");
+  const [categoriesSelected, setCategoriesSelected] = useState(localStorage.getItem("categoriesSelected") === "true");
 
-  React.useEffect(() => {
+  useEffect(() => {
     const checkRestriction = () => {
       const restrictionData = localStorage.getItem("ageRestriction");
       if (restrictionData) {
@@ -22,36 +26,52 @@ function App() {
 
         if (timeElapsed >= thirtyMinutes) {
           alert("Your session has ended due to age restriction.");
-          localStorage.removeItem("ageRestriction");
-          auth.signOut();
+          localStorage.clear(); // Clears everything for the minor
+          auth.signOut().then(() => window.location.reload());
         } else {
           const timeLeft = thirtyMinutes - timeElapsed;
-          setTimeout(() => {
+          const timer = setTimeout(() => {
             alert("Your session has ended due to age restriction.");
-            localStorage.removeItem("ageRestriction");
-            auth.signOut();
+            localStorage.clear();
+            auth.signOut().then(() => window.location.reload());
           }, timeLeft);
+          return () => clearTimeout(timer);
         }
       }
     };
 
-    checkRestriction();
-    // Re-check periodically in case of tab focus changes or local storage updates
     const interval = setInterval(checkRestriction, 60000);
+    checkRestriction();
     return () => clearInterval(interval);
-  }, []);
+  }, [user]);
+
+  const handleAgeVerified = () => {
+    setAgeVerified(true);
+  };
+
+  const handleCategoriesSelected = () => {
+    setCategoriesSelected(true);
+  };
+
+  if (!ageVerified) {
+    return <AgeVerification onVerified={handleAgeVerified} />;
+  }
+
+  if (!categoriesSelected) {
+    return <CategorySelection onSelectionComplete={handleCategoriesSelected} />;
+  }
 
   return (
     <div>
       <Switch>
-        {!user ?
+        {!user ? (
           <>
             <Route path="/" exact component={HomePage} />
             <Route path="/signIn" exact render={(routeProps) => <SignInPage {...routeProps} method="signIn" />} />
             <Route path="/signUp" exact render={(routeProps) => <SignInPage {...routeProps} method="signUp" />} />
             <Redirect to="/" />
           </>
-          :
+        ) : (
           <>
             <Route path="/movies" exact component={MoviesPage} />
             <Route path="/category/action" exact render={(routeProps) => <CategoryPage {...routeProps} type="fetchActionMovies" genre="Action Movies" />} />
@@ -64,10 +84,10 @@ function App() {
             <Route path="/category/documentaries" exact render={(routeProps) => <CategoryPage {...routeProps} type="fetchDocumentaries" genre="Documentaries" />} />
             <Redirect to="/movies" />
           </>
-        }
+        )}
       </Switch>
     </div>
-  )
+  );
 }
 
 
