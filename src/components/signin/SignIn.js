@@ -11,6 +11,7 @@ function Login(props) {
   let [age, setAge] = useState("");
   let [checked, setChecked] = useState(false);
   let [error, setError] = useState(undefined);
+  let [isLoading, setIsLoading] = useState(false);
 
   const showError = (error) => {
     setError(error);
@@ -21,6 +22,7 @@ function Login(props) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    setIsLoading(true);
 
     let rememberedUser = { email: email, password: password };
 
@@ -49,13 +51,25 @@ function Login(props) {
 
       auth
         .createUserWithEmailAndPassword(email, password)
-        .then((res) => props.history.push("/movies"))
-        .catch((err) => showError(err.message));
+        .then((res) => {
+          props.history.push("/movies");
+          setIsLoading(false);
+        })
+        .catch((err) => {
+          showError(err.message);
+          setIsLoading(false);
+        });
     } else {
       auth
         .signInWithEmailAndPassword(email, password)
-        .then((res) => props.history.push("/movies"))
-        .catch((err) => showError(err.message));
+        .then((res) => {
+          props.history.push("/movies");
+          setIsLoading(false);
+        })
+        .catch((err) => {
+          showError(err.message);
+          setIsLoading(false);
+        });
     }
   };
 
@@ -98,8 +112,14 @@ function Login(props) {
           />
         )}
 
-        <button className={styles.signIn_btn}>
-          {props.method === "signIn" ? "Sign In" : "Sign Up"}
+        <button className={styles.signIn_btn} disabled={isLoading}>
+          {isLoading
+            ? props.method === "signIn"
+              ? "Signing In..."
+              : "Signing Up..."
+            : props.method === "signIn"
+            ? "Sign In"
+            : "Sign Up"}
         </button>
       </form>
 
