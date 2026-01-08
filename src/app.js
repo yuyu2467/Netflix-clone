@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useState, useEffect } from "react";
 import { Route, Switch, Redirect } from "react-router-dom";
 import "./App.css";
 import MoviesPage from "./pages/moviespage/MoviesPage";
@@ -7,11 +7,15 @@ import CategoryPage from "./pages/categorypage/CategoryPage";
 import SignInPage from "./pages/signinpage/SignInPage";
 import { UserContext } from "./contexts/UserContext";
 import auth from "./firebase/firebaseConfig";
+import AgeVerification from "./components/ageVerification/AgeVerification";
+import Categories from "./components/categories/Categories";
 
 function App() {
-  let user = useContext(UserContext);
+  const user = useContext(UserContext);
+  const [ageVerified, setAgeVerified] = useState(localStorage.getItem('ageVerified'));
+  const [categoriesSelected, setCategoriesSelected] = useState(localStorage.getItem('selectedCategories'));
 
-  React.useEffect(() => {
+  useEffect(() => {
     const checkRestriction = () => {
       const restrictionData = localStorage.getItem("ageRestriction");
       if (restrictionData) {
@@ -23,12 +27,16 @@ function App() {
         if (timeElapsed >= thirtyMinutes) {
           alert("Your session has ended due to age restriction.");
           localStorage.removeItem("ageRestriction");
+          localStorage.removeItem("ageVerified");
+          localStorage.removeItem("selectedCategories");
           auth.signOut();
         } else {
           const timeLeft = thirtyMinutes - timeElapsed;
           setTimeout(() => {
             alert("Your session has ended due to age restriction.");
             localStorage.removeItem("ageRestriction");
+            localStorage.removeItem("ageVerified");
+            localStorage.removeItem("selectedCategories");
             auth.signOut();
           }, timeLeft);
         }
@@ -36,10 +44,30 @@ function App() {
     };
 
     checkRestriction();
-    // Re-check periodically in case of tab focus changes or local storage updates
     const interval = setInterval(checkRestriction, 60000);
     return () => clearInterval(interval);
   }, []);
+
+  const handleAgeVerified = (isMinor) => {
+    localStorage.setItem('ageVerified', 'true');
+    setAgeVerified(true);
+    if (isMinor) {
+      localStorage.setItem('ageRestriction', JSON.stringify({ isMinor: true, startTime: new Date().getTime() }));
+    }
+  };
+
+  const handleCategoriesSelected = (selectedCategories) => {
+    localStorage.setItem('selectedCategories', JSON.stringify(selectedCategories));
+    setCategoriesSelected(true);
+  };
+
+  if (!ageVerified) {
+    return <AgeVerification onAgeVerified={handleAgeVerified} />;
+  }
+
+  if (!categoriesSelected) {
+    return <Categories onCategoriesSelected={handleCategoriesSelected} />;
+  }
 
   return (
     <div>
