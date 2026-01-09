@@ -1,0 +1,55 @@
+.ageGate {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background-color: #141414;
+  color: #fff;
+  text-align: center;
+}
+
+.ageGate__content, .disclaimer {
+  background-color: #000;
+  padding: 40px;
+  border-radius: 8px;
+  max-width: 400px;
+  width: 100%;
+}
+
+.ageInput {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 20px;
+  border: 1px solid #333;
+  border-radius: 4px;
+  background-color: #333;
+  color: #fff;
+}
+
+.submitBtn, .disclaimer button {
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 4px;
+  background-color: #e50914;
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.submitBtn:hover, .disclaimer button:hover {
+  background-color: #f6121d;
+}
+
+.error {
+  color: #e87c03;
+  margin-top: 10px;
+}
+
+.disclaimer h2 {
+    margin-bottom: 20px;
+}
+
+.disclaimer p {
+    margin-bottom: 20px;
+}
