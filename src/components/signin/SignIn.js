@@ -69,10 +69,15 @@ function Login(props) {
 
       {error && (
         <p className={styles.error}>
-          <span onClick={() => setError("")} className={styles.error__close}>
+          <button
+            type="button"
+            aria-label="Close error message"
+            onClick={() => setError("")}
+            className={styles.error__close}
+          >
             &#215;
-          </span>
-          {error}{" "}
+          </button>
+          {error}
         </p>
       )}
 
