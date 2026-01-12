@@ -1,57 +1,86 @@
-import React, { useContext } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import { Route, Switch, Redirect } from "react-router-dom";
 import "./App.css";
 import MoviesPage from "./pages/moviespage/MoviesPage";
 import HomePage from "./pages/homepage/HomePage";
 import CategoryPage from "./pages/categorypage/CategoryPage";
 import SignInPage from "./pages/signinpage/SignInPage";
+import AgeVerificationPage from "./pages/ageverification/AgeVerificationPage";
+import CategorySelectionPage from "./pages/categoryselection/CategorySelectionPage";
 import { UserContext } from "./contexts/UserContext";
 import auth from "./firebase/firebaseConfig";
 
 function App() {
-  let user = useContext(UserContext);
+  const user = useContext(UserContext);
+  const [isAgeVerified, setIsAgeVerified] = useState(false);
+  const [areCategoriesSelected, setAreCategoriesSelected] = useState(false);
 
-  React.useEffect(() => {
-    const checkRestriction = () => {
-      const restrictionData = localStorage.getItem("ageRestriction");
-      if (restrictionData) {
-        const { startTime } = JSON.parse(restrictionData);
-        const currentTime = new Date().getTime();
-        const timeElapsed = currentTime - startTime;
+  useEffect(() => {
+    const ageRestriction = localStorage.getItem('ageRestriction');
+    if (ageRestriction) {
+      setIsAgeVerified(true);
+    }
+    const selectedCategories = localStorage.getItem('selectedCategories');
+    if (selectedCategories) {
+      setAreCategoriesSelected(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    const restrictionData = localStorage.getItem("ageRestriction");
+    if (restrictionData) {
+      const { isMinor, startTime } = JSON.parse(restrictionData);
+
+      if (isMinor) {
         const thirtyMinutes = 30 * 60 * 1000;
+        const timeElapsed = new Date().getTime() - startTime;
+        const timeLeft = thirtyMinutes - timeElapsed;
 
-        if (timeElapsed >= thirtyMinutes) {
+        if (timeLeft <= 0) {
           alert("Your session has ended due to age restriction.");
           localStorage.removeItem("ageRestriction");
+          localStorage.removeItem("selectedCategories");
           auth.signOut();
         } else {
-          const timeLeft = thirtyMinutes - timeElapsed;
-          setTimeout(() => {
+          const timer = setTimeout(() => {
             alert("Your session has ended due to age restriction.");
             localStorage.removeItem("ageRestriction");
+            localStorage.removeItem("selectedCategories");
             auth.signOut();
           }, timeLeft);
+          return () => clearTimeout(timer);
         }
       }
-    };
+    }
+  }, [user]);
 
-    checkRestriction();
-    // Re-check periodically in case of tab focus changes or local storage updates
-    const interval = setInterval(checkRestriction, 60000);
-    return () => clearInterval(interval);
-  }, []);
+  const handleAgeVerificationComplete = () => {
+    setIsAgeVerified(true);
+  };
+
+  const handleCategorySelectionComplete = () => {
+    setAreCategoriesSelected(true);
+  };
+
+  if (!isAgeVerified) {
+    return <AgeVerificationPage onComplete={handleAgeVerificationComplete} />;
+  }
+
+  if (!areCategoriesSelected) {
+    return <CategorySelectionPage onComplete={handleCategorySelectionComplete} />;
+  }
 
   return (
     <div>
       <Switch>
-        {!user ?
+        {!user ? (
           <>
             <Route path="/" exact component={HomePage} />
             <Route path="/signIn" exact render={(routeProps) => <SignInPage {...routeProps} method="signIn" />} />
             <Route path="/signUp" exact render={(routeProps) => <SignInPage {...routeProps} method="signUp" />} />
             <Redirect to="/" />
           </>
-          :
+        ) : (
           <>
             <Route path="/movies" exact component={MoviesPage} />
             <Route path="/category/action" exact render={(routeProps) => <CategoryPage {...routeProps} type="fetchActionMovies" genre="Action Movies" />} />
@@ -64,11 +93,10 @@ function App() {
             <Route path="/category/documentaries" exact render={(routeProps) => <CategoryPage {...routeProps} type="fetchDocumentaries" genre="Documentaries" />} />
             <Redirect to="/movies" />
           </>
-        }
+        )}
       </Switch>
     </div>
-  )
+  );
 }
-
 
 export default App;
