@@ -1,0 +1,3 @@
+## 2024-07-25 - Clickable Spans are an Anti-Pattern
+**Learning:** The codebase uses `<span>` elements with `onClick` handlers for interactive controls, like the close icon on an error message. This is a common anti-pattern that breaks keyboard navigation and screen reader support.
+**Action:** When I encounter interactive elements, I must ensure they are semantic HTML elements, preferably `<button type="button">`. I will add an `aria-label` for icon-only buttons and reset default button styles in the CSS to match the existing design, ensuring the accessibility improvement doesn't cause a visual regression.
