@@ -1,57 +1,74 @@
-import React, { useContext } from "react";
+import React, { useState, useContext } from "react";
 import { Route, Switch, Redirect } from "react-router-dom";
 import "./App.css";
 import MoviesPage from "./pages/moviespage/MoviesPage";
 import HomePage from "./pages/homepage/HomePage";
 import CategoryPage from "./pages/categorypage/CategoryPage";
 import SignInPage from "./pages/signinpage/SignInPage";
+import Onboarding from "./pages/onboarding/Onboarding";
 import { UserContext } from "./contexts/UserContext";
 import auth from "./firebase/firebaseConfig";
 
 function App() {
-  let user = useContext(UserContext);
+  const user = useContext(UserContext);
+  const [onboardingComplete, setOnboardingComplete] = useState(
+    () => !!localStorage.getItem('onboardingComplete')
+  );
 
   React.useEffect(() => {
-    const checkRestriction = () => {
-      const restrictionData = localStorage.getItem("ageRestriction");
-      if (restrictionData) {
-        const { startTime } = JSON.parse(restrictionData);
-        const currentTime = new Date().getTime();
-        const timeElapsed = currentTime - startTime;
-        const thirtyMinutes = 30 * 60 * 1000;
+    let sessionTimer = null;
+    const restrictionData = localStorage.getItem('ageRestriction');
 
-        if (timeElapsed >= thirtyMinutes) {
-          alert("Your session has ended due to age restriction.");
-          localStorage.removeItem("ageRestriction");
-          auth.signOut();
-        } else {
-          const timeLeft = thirtyMinutes - timeElapsed;
-          setTimeout(() => {
-            alert("Your session has ended due to age restriction.");
-            localStorage.removeItem("ageRestriction");
-            auth.signOut();
-          }, timeLeft);
-        }
+    if (restrictionData) {
+      const { startTime } = JSON.parse(restrictionData);
+      const currentTime = new Date().getTime();
+      const timeElapsed = currentTime - startTime;
+      const thirtyMinutes = 30 * 60 * 1000;
+      const timeLeft = thirtyMinutes - timeElapsed;
+
+      const sessionEnd = () => {
+        alert('Your session has ended due to age restriction.');
+        localStorage.removeItem('ageRestriction');
+        localStorage.removeItem('selectedCategories');
+        localStorage.removeItem('onboardingComplete');
+        auth.signOut();
+        window.location.href = '/';
+      };
+
+      if (timeLeft <= 0) {
+        sessionEnd();
+      } else {
+        sessionTimer = setTimeout(sessionEnd, timeLeft);
+      }
+    }
+
+    return () => {
+      if (sessionTimer) {
+        clearTimeout(sessionTimer);
       }
     };
-
-    checkRestriction();
-    // Re-check periodically in case of tab focus changes or local storage updates
-    const interval = setInterval(checkRestriction, 60000);
-    return () => clearInterval(interval);
   }, []);
+
+  const handleOnboardingComplete = () => {
+    localStorage.setItem('onboardingComplete', 'true');
+    setOnboardingComplete(true);
+  };
+
+  if (!onboardingComplete) {
+    return <Onboarding onOnboardingComplete={handleOnboardingComplete} />;
+  }
 
   return (
     <div>
       <Switch>
-        {!user ?
+        {!user ? (
           <>
             <Route path="/" exact component={HomePage} />
             <Route path="/signIn" exact render={(routeProps) => <SignInPage {...routeProps} method="signIn" />} />
             <Route path="/signUp" exact render={(routeProps) => <SignInPage {...routeProps} method="signUp" />} />
             <Redirect to="/" />
           </>
-          :
+        ) : (
           <>
             <Route path="/movies" exact component={MoviesPage} />
             <Route path="/category/action" exact render={(routeProps) => <CategoryPage {...routeProps} type="fetchActionMovies" genre="Action Movies" />} />
@@ -64,10 +81,10 @@ function App() {
             <Route path="/category/documentaries" exact render={(routeProps) => <CategoryPage {...routeProps} type="fetchDocumentaries" genre="Documentaries" />} />
             <Redirect to="/movies" />
           </>
-        }
+        )}
       </Switch>
     </div>
-  )
+  );
 }
 
 
