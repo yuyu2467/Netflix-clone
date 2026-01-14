@@ -8,7 +8,6 @@ function Login(props) {
 
   let [email, setEmail] = useState(user.email || "");
   let [password, setPassword] = useState(user.password || "");
-  let [age, setAge] = useState("");
   let [checked, setChecked] = useState(false);
   let [error, setError] = useState(undefined);
 
@@ -30,33 +29,14 @@ function Login(props) {
       localStorage.setItem("rememberedUser", JSON.stringify({}));
     }
 
-    if (props.method === "signUp") {
-      if (!age) {
-        showError("Please enter your age.");
-        return;
-      }
-      if (parseInt(age) < 18) {
-        const currentTime = new Date().getTime();
-        const restrictionData = {
-          restricted: true,
-          startTime: currentTime
-        };
-        localStorage.setItem("ageRestriction", JSON.stringify(restrictionData));
-        alert("You will be logged out automatically after 30 mins due to age restriction.");
-      } else {
-        localStorage.removeItem("ageRestriction");
-      }
+    const authPromise =
+      props.method === "signUp"
+        ? auth.createUserWithEmailAndPassword(email, password)
+        : auth.signInWithEmailAndPassword(email, password);
 
-      auth
-        .createUserWithEmailAndPassword(email, password)
-        .then((res) => props.history.push("/movies"))
-        .catch((err) => showError(err.message));
-    } else {
-      auth
-        .signInWithEmailAndPassword(email, password)
-        .then((res) => props.history.push("/movies"))
-        .catch((err) => showError(err.message));
-    }
+    authPromise
+      .then((res) => props.history.push("/movies"))
+      .catch((err) => showError(err.message));
   };
 
   const handleCheck = () => {
@@ -89,14 +69,6 @@ function Login(props) {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
-        {props.method === "signUp" && (
-          <input
-            type="number"
-            placeholder="Age"
-            value={age}
-            onChange={(e) => setAge(e.target.value)}
-          />
-        )}
 
         <button className={styles.signIn_btn}>
           {props.method === "signIn" ? "Sign In" : "Sign Up"}

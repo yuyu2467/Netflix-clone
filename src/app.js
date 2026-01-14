@@ -5,6 +5,7 @@ import MoviesPage from "./pages/moviespage/MoviesPage";
 import HomePage from "./pages/homepage/HomePage";
 import CategoryPage from "./pages/categorypage/CategoryPage";
 import SignInPage from "./pages/signinpage/SignInPage";
+import Onboarding from "./pages/onboarding/Onboarding";
 import { UserContext } from "./contexts/UserContext";
 import auth from "./firebase/firebaseConfig";
 
@@ -12,46 +13,66 @@ function App() {
   let user = useContext(UserContext);
 
   React.useEffect(() => {
+    let sessionTimeout;
+
     const checkRestriction = () => {
       const restrictionData = localStorage.getItem("ageRestriction");
       if (restrictionData) {
-        const { startTime } = JSON.parse(restrictionData);
+        const { isMinor, startTime } = JSON.parse(restrictionData);
+        if (!isMinor) return;
+
         const currentTime = new Date().getTime();
         const timeElapsed = currentTime - startTime;
         const thirtyMinutes = 30 * 60 * 1000;
 
-        if (timeElapsed >= thirtyMinutes) {
+        const endSession = () => {
           alert("Your session has ended due to age restriction.");
           localStorage.removeItem("ageRestriction");
-          auth.signOut();
+          localStorage.removeItem("selectedCategories");
+          auth.signOut().then(() => {
+            window.location.href = '/';
+          });
+        };
+
+        if (timeElapsed >= thirtyMinutes) {
+          endSession();
         } else {
           const timeLeft = thirtyMinutes - timeElapsed;
-          setTimeout(() => {
-            alert("Your session has ended due to age restriction.");
-            localStorage.removeItem("ageRestriction");
-            auth.signOut();
-          }, timeLeft);
+          clearTimeout(sessionTimeout);
+          sessionTimeout = setTimeout(endSession, timeLeft);
         }
       }
     };
 
     checkRestriction();
-    // Re-check periodically in case of tab focus changes or local storage updates
     const interval = setInterval(checkRestriction, 60000);
-    return () => clearInterval(interval);
+
+    return () => {
+      clearInterval(interval);
+      clearTimeout(sessionTimeout);
+    };
   }, []);
+
+  const onboardingComplete = localStorage.getItem('selectedCategories') !== null;
 
   return (
     <div>
       <Switch>
-        {!user ?
+        {!user ? (
           <>
-            <Route path="/" exact component={HomePage} />
-            <Route path="/signIn" exact render={(routeProps) => <SignInPage {...routeProps} method="signIn" />} />
-            <Route path="/signUp" exact render={(routeProps) => <SignInPage {...routeProps} method="signUp" />} />
-            <Redirect to="/" />
+            <Route path="/onboarding" exact component={Onboarding} />
+            {onboardingComplete ? (
+              <>
+                <Route path="/" exact component={HomePage} />
+                <Route path="/signIn" exact render={(routeProps) => <SignInPage {...routeProps} method="signIn" />} />
+                <Route path="/signUp" exact render={(routeProps) => <SignInPage {...routeProps} method="signUp" />} />
+                <Redirect to="/" />
+              </>
+            ) : (
+              <Redirect to="/onboarding" />
+            )}
           </>
-          :
+        ) : (
           <>
             <Route path="/movies" exact component={MoviesPage} />
             <Route path="/category/action" exact render={(routeProps) => <CategoryPage {...routeProps} type="fetchActionMovies" genre="Action Movies" />} />
