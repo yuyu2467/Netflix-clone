@@ -1,0 +1,65 @@
+.category-picker-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-color: #141414;
+    color: white;
+    text-align: center;
+  }
+
+  .category-picker-box {
+    background-color: #242424;
+    padding: 40px;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    width: 80%;
+    max-width: 600px;
+  }
+
+  .category-picker-box h2 {
+    margin-bottom: 20px;
+  }
+
+  .categories-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 15px;
+    margin-bottom: 30px;
+  }
+
+  .category-item {
+    padding: 15px;
+    border: 1px solid #555;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.2s;
+  }
+
+  .category-item:hover {
+    background-color: #333;
+    transform: translateY(-2px);
+  }
+
+  .category-item.selected {
+    background-color: #e50914;
+    border-color: #e50914;
+  }
+
+  .category-picker-box button {
+    padding: 10px 20px;
+    border: none;
+    background-color: #e50914;
+    color: white;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .category-picker-box button:hover {
+    background-color: #f40612;
+  }
+
+  .error-message {
+    color: #e87c03;
+    margin-top: 10px;
+  }

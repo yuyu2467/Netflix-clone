@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useState, useEffect } from "react";
 import { Route, Switch, Redirect } from "react-router-dom";
 import "./App.css";
 import MoviesPage from "./pages/moviespage/MoviesPage";
@@ -7,11 +7,15 @@ import CategoryPage from "./pages/categorypage/CategoryPage";
 import SignInPage from "./pages/signinpage/SignInPage";
 import { UserContext } from "./contexts/UserContext";
 import auth from "./firebase/firebaseConfig";
+import AgeGate from "./components/agegate/AgeGate";
+import CategoryPicker from "./components/categorypicker/CategoryPicker";
 
 function App() {
   let user = useContext(UserContext);
+  const [ageVerified, setAgeVerified] = useState(localStorage.getItem('ageVerified') === 'true');
+  const [categoriesSelected, setCategoriesSelected] = useState(!!localStorage.getItem('selectedCategories'));
 
-  React.useEffect(() => {
+  useEffect(() => {
     const checkRestriction = () => {
       const restrictionData = localStorage.getItem("ageRestriction");
       if (restrictionData) {
@@ -40,6 +44,22 @@ function App() {
     const interval = setInterval(checkRestriction, 60000);
     return () => clearInterval(interval);
   }, []);
+
+  const handleAgeVerified = () => {
+    setAgeVerified(true);
+  };
+
+  const handleCategoriesSelected = () => {
+    setCategoriesSelected(true);
+  };
+
+  if (!ageVerified) {
+    return <AgeGate onVerified={handleAgeVerified} />;
+  }
+
+  if (!categoriesSelected) {
+    return <CategoryPicker onCategoriesSelected={handleCategoriesSelected} />;
+  }
 
   return (
     <div>
