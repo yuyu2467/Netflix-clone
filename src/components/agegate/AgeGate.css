@@ -1,0 +1,46 @@
+.age-gate-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-color: #141414;
+    color: white;
+    text-align: center;
+  }
+
+  .age-gate-box, .age-gate-disclaimer {
+    background-color: #242424;
+    padding: 40px;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  }
+
+  .age-gate-box h2, .age-gate-disclaimer h2 {
+    margin-bottom: 20px;
+  }
+
+  .age-gate-box input {
+    width: 80%;
+    padding: 10px;
+    margin-bottom: 20px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+  }
+
+  .age-gate-box button, .age-gate-disclaimer button {
+    padding: 10px 20px;
+    border: none;
+    background-color: #e50914;
+    color: white;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .age-gate-box button:hover, .age-gate-disclaimer button:hover {
+    background-color: #f40612;
+  }
+
+  .error-message {
+    color: #e87c03;
+    margin-top: 10px;
+  }
