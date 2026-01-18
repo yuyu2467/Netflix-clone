@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useState, useEffect } from "react";
 import { Route, Switch, Redirect } from "react-router-dom";
 import "./App.css";
 import MoviesPage from "./pages/moviespage/MoviesPage";
@@ -7,42 +7,48 @@ import CategoryPage from "./pages/categorypage/CategoryPage";
 import SignInPage from "./pages/signinpage/SignInPage";
 import { UserContext } from "./contexts/UserContext";
 import auth from "./firebase/firebaseConfig";
+import SessionTimeoutNotification from "./components/notification/Notification";
 
 function App() {
   let user = useContext(UserContext);
+  const [showTimeoutNotification, setShowTimeoutNotification] = useState(false);
 
-  React.useEffect(() => {
-    const checkRestriction = () => {
-      const restrictionData = localStorage.getItem("ageRestriction");
-      if (restrictionData) {
-        const { startTime } = JSON.parse(restrictionData);
-        const currentTime = new Date().getTime();
-        const timeElapsed = currentTime - startTime;
-        const thirtyMinutes = 30 * 60 * 1000;
+  useEffect(() => {
+    const restrictionData = localStorage.getItem("ageRestriction");
+    let timeoutId;
 
-        if (timeElapsed >= thirtyMinutes) {
-          alert("Your session has ended due to age restriction.");
-          localStorage.removeItem("ageRestriction");
-          auth.signOut();
-        } else {
-          const timeLeft = thirtyMinutes - timeElapsed;
-          setTimeout(() => {
-            alert("Your session has ended due to age restriction.");
-            localStorage.removeItem("ageRestriction");
-            auth.signOut();
-          }, timeLeft);
-        }
+    if (restrictionData) {
+      const { startTime } = JSON.parse(restrictionData);
+      const currentTime = new Date().getTime();
+      const thirtyMinutes = 30 * 60 * 1000;
+      const timeElapsed = currentTime - startTime;
+      const timeLeft = thirtyMinutes - timeElapsed;
+
+      if (timeLeft <= 0) {
+        setShowTimeoutNotification(true);
+      } else {
+        timeoutId = setTimeout(() => {
+          setShowTimeoutNotification(true);
+        }, timeLeft);
+      }
+    }
+    return () => {
+      if (timeoutId) {
+        clearTimeout(timeoutId);
       }
     };
-
-    checkRestriction();
-    // Re-check periodically in case of tab focus changes or local storage updates
-    const interval = setInterval(checkRestriction, 60000);
-    return () => clearInterval(interval);
   }, []);
+
+  const handleContinue = () => {
+    setShowTimeoutNotification(false);
+    localStorage.removeItem("ageRestriction");
+    auth.signOut();
+    window.location.href = '/';
+  };
 
   return (
     <div>
+      {showTimeoutNotification && <SessionTimeoutNotification onContinue={handleContinue} />}
       <Switch>
         {!user ?
           <>
