@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import { Route, Switch, Redirect } from "react-router-dom";
 import "./App.css";
 import MoviesPage from "./pages/moviespage/MoviesPage";
@@ -7,11 +7,17 @@ import CategoryPage from "./pages/categorypage/CategoryPage";
 import SignInPage from "./pages/signinpage/SignInPage";
 import { UserContext } from "./contexts/UserContext";
 import auth from "./firebase/firebaseConfig";
+import AgeVerification from "./components/ageVerification/AgeVerification";
+import CategoryPicker from "./components/categorypicker/CategoryPicker";
 
 function App() {
-  let user = useContext(UserContext);
+  const user = useContext(UserContext);
+  const [ageVerified, setAgeVerified] = useState(null);
+  const [categoriesSelected, setCategoriesSelected] = useState(null);
 
-  React.useEffect(() => {
+  useEffect(() => {
+    setAgeVerified(!!localStorage.getItem("ageVerified"));
+    setCategoriesSelected(!!localStorage.getItem("selectedCategories"));
     const checkRestriction = () => {
       const restrictionData = localStorage.getItem("ageRestriction");
       if (restrictionData) {
@@ -39,19 +45,47 @@ function App() {
     // Re-check periodically in case of tab focus changes or local storage updates
     const interval = setInterval(checkRestriction, 60000);
     return () => clearInterval(interval);
-  }, []);
+  }, [ageVerified, categoriesSelected]);
+
+  const handleAgeVerified = () => {
+    setAgeVerified(true);
+  };
+
+  const handleCategoriesSelected = () => {
+    setCategoriesSelected(true);
+  };
+
+  if (!ageVerified) {
+    return <AgeVerification onAgeVerified={handleAgeVerified} />;
+  }
+
+  if (!categoriesSelected) {
+    return <CategoryPicker onCategoriesSelected={handleCategoriesSelected} />;
+  }
 
   return (
     <div>
       <Switch>
-        {!user ?
+        {!user ? (
           <>
             <Route path="/" exact component={HomePage} />
-            <Route path="/signIn" exact render={(routeProps) => <SignInPage {...routeProps} method="signIn" />} />
-            <Route path="/signUp" exact render={(routeProps) => <SignInPage {...routeProps} method="signUp" />} />
+            <Route
+              path="/signIn"
+              exact
+              render={(routeProps) => (
+                <SignInPage {...routeProps} method="signIn" />
+              )}
+            />
+            <Route
+              path="/signUp"
+              exact
+              render={(routeProps) => (
+                <SignInPage {...routeProps} method="signUp" />
+              )}
+            />
             <Redirect to="/" />
           </>
-          :
+        ) : (
           <>
             <Route path="/movies" exact component={MoviesPage} />
             <Route path="/category/action" exact render={(routeProps) => <CategoryPage {...routeProps} type="fetchActionMovies" genre="Action Movies" />} />
