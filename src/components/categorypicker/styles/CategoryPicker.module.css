@@ -1,0 +1,20 @@
+.categoryContainer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.categoryButton {
+  padding: 10px 15px;
+  border: 1px solid #ccc;
+  border-radius: 20px;
+  cursor: pointer;
+  background-color: #333;
+  color: white;
+  font-size: 14px;
+}
+
+.categoryButtonSelected {
+  background-color: #004666;
+}
