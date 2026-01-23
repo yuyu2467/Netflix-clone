@@ -1,5 +1,6 @@
-import React, { useContext } from "react";
+import React, { useContext, useState } from "react";
 import { Route, Switch, Redirect } from "react-router-dom";
+import SessionTimeoutModal from "./components/sessionTimeoutModal/SessionTimeoutModal";
 import "./App.css";
 import MoviesPage from "./pages/moviespage/MoviesPage";
 import HomePage from "./pages/homepage/HomePage";
@@ -10,6 +11,7 @@ import auth from "./firebase/firebaseConfig";
 
 function App() {
   let user = useContext(UserContext);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   React.useEffect(() => {
     const checkRestriction = () => {
@@ -20,17 +22,18 @@ function App() {
         const timeElapsed = currentTime - startTime;
         const thirtyMinutes = 30 * 60 * 1000;
 
-        if (timeElapsed >= thirtyMinutes) {
-          alert("Your session has ended due to age restriction.");
+        const handleTimeout = () => {
+          setIsModalOpen(true);
           localStorage.removeItem("ageRestriction");
           auth.signOut();
+        };
+
+        if (timeElapsed >= thirtyMinutes) {
+          handleTimeout();
         } else {
           const timeLeft = thirtyMinutes - timeElapsed;
-          setTimeout(() => {
-            alert("Your session has ended due to age restriction.");
-            localStorage.removeItem("ageRestriction");
-            auth.signOut();
-          }, timeLeft);
+          const timeoutId = setTimeout(handleTimeout, timeLeft);
+          return () => clearTimeout(timeoutId); // Cleanup timeout on unmount
         }
       }
     };
@@ -43,6 +46,7 @@ function App() {
 
   return (
     <div>
+      <SessionTimeoutModal show={isModalOpen} onClose={() => setIsModalOpen(false)} />
       <Switch>
         {!user ?
           <>
