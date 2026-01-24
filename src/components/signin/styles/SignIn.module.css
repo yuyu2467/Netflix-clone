@@ -143,10 +143,34 @@ input[type="checkbox"] {
     padding: 15px 20px;
 }
 
-.error__close {
-    font-size: 30px;
+.message__close {
+    background: none;
+    border: none;
+    color: white;
     cursor: pointer;
-    display: block;
+    font-size: 22px;
+    font-weight: bold;
+    float: right;
+    line-height: 1;
+}
+
+.info_message {
+    background: #005f94;
+    border-radius: 4px;
+    font-size: 14px;
+    margin: 0 0 23px;
+    color: white;
+    padding: 15px 20px;
+}
+
+.info button {
+    background: none;
+    border: none;
+    color: #70a6ff;
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 0;
+    font-size: 12px;
 }
 
 @media screen and (max-width: 600px) {
