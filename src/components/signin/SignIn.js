@@ -11,11 +11,19 @@ function Login(props) {
   let [age, setAge] = useState("");
   let [checked, setChecked] = useState(false);
   let [error, setError] = useState(undefined);
+  let [info, setInfo] = useState(undefined);
 
   const showError = (error) => {
     setError(error);
     setTimeout(() => {
       setError(undefined);
+    }, 5000);
+  };
+
+  const showInfo = (message) => {
+    setInfo(message);
+    setTimeout(() => {
+      setInfo(undefined);
     }, 5000);
   };
 
@@ -42,7 +50,7 @@ function Login(props) {
           startTime: currentTime
         };
         localStorage.setItem("ageRestriction", JSON.stringify(restrictionData));
-        alert("You will be logged out automatically after 30 mins due to age restriction.");
+        showInfo("You will be logged out automatically after 30 mins due to age restriction.");
       } else {
         localStorage.removeItem("ageRestriction");
       }
@@ -67,12 +75,29 @@ function Login(props) {
     <div className={styles.signIn} onSubmit={handleSubmit}>
       <h1>{props.method === "signIn" ? "Sign In" : "Sign Up"}</h1>
 
+      {info && (
+        <p className={styles.info_message}>
+          <button
+            onClick={() => setInfo("")}
+            className={styles.message__close}
+            aria-label="Close message"
+          >
+            &#215;
+          </button>
+          {info}
+        </p>
+      )}
+
       {error && (
         <p className={styles.error}>
-          <span onClick={() => setError("")} className={styles.error__close}>
+          <button
+            onClick={() => setError("")}
+            className={styles.message__close}
+            aria-label="Close message"
+          >
             &#215;
-          </span>
-          {error}{" "}
+          </button>
+          {error}
         </p>
       )}
 
@@ -131,7 +156,7 @@ function Login(props) {
         <p>
           This page is protected by Google reCAPTCHA to ensure you're not a bot.
         </p>
-        <button style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', textDecoration: 'underline', padding: 0 }}>Learn More.</button>
+        <button>Learn More.</button>
       </div>
     </div>
   );
