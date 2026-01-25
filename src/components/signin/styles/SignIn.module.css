@@ -144,9 +144,14 @@ input[type="checkbox"] {
 }
 
 .error__close {
-    font-size: 30px;
+    background: none;
+    border: none;
+    color: inherit;
     cursor: pointer;
-    display: block;
+    float: right;
+    font-size: 30px;
+    line-height: 0.5;
+    padding: 0;
 }
 
 @media screen and (max-width: 600px) {
