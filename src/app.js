@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useState, useEffect } from "react";
 import { Route, Switch, Redirect } from "react-router-dom";
 import "./App.css";
 import MoviesPage from "./pages/moviespage/MoviesPage";
@@ -7,51 +7,99 @@ import CategoryPage from "./pages/categorypage/CategoryPage";
 import SignInPage from "./pages/signinpage/SignInPage";
 import { UserContext } from "./contexts/UserContext";
 import auth from "./firebase/firebaseConfig";
+import AgeVerification from "./components/ageVerification/AgeVerification";
+import CategoryPicker from "./components/categoryPicker/CategoryPicker";
+import Disclaimer from "./components/disclaimer/Disclaimer";
+import SessionTimeoutModal from "./components/sessionTimeoutModal/SessionTimeoutModal";
 
 function App() {
-  let user = useContext(UserContext);
+  const user = useContext(UserContext);
+  const [ageVerified, setAgeVerified] = useState(localStorage.getItem('ageVerified') === 'true');
+  const [categoriesSelected, setCategoriesSelected] = useState(!!localStorage.getItem('selectedCategories'));
+  const [isMinor, setIsMinor] = useState(false);
+  const [showDisclaimer, setShowDisclaimer] = useState(false);
+  const [showTimeoutModal, setShowTimeoutModal] = useState(false);
 
-  React.useEffect(() => {
-    const checkRestriction = () => {
+  useEffect(() => {
+    const restrictionData = localStorage.getItem("ageRestriction");
+    if (restrictionData) {
+      setIsMinor(JSON.parse(restrictionData).isMinor);
+    }
+  }, []);
+
+  useEffect(() => {
+    const handleSessionEnd = () => {
+      setShowTimeoutModal(true);
+      localStorage.removeItem("ageRestriction");
+      localStorage.removeItem("ageVerified");
+      localStorage.removeItem("selectedCategories");
+      auth.signOut();
+    };
+
+    if (ageVerified && isMinor) {
       const restrictionData = localStorage.getItem("ageRestriction");
       if (restrictionData) {
         const { startTime } = JSON.parse(restrictionData);
         const currentTime = new Date().getTime();
         const timeElapsed = currentTime - startTime;
         const thirtyMinutes = 30 * 60 * 1000;
+        const timeLeft = thirtyMinutes - timeElapsed;
 
-        if (timeElapsed >= thirtyMinutes) {
-          alert("Your session has ended due to age restriction.");
-          localStorage.removeItem("ageRestriction");
-          auth.signOut();
+        if (timeLeft <= 0) {
+          handleSessionEnd();
         } else {
-          const timeLeft = thirtyMinutes - timeElapsed;
-          setTimeout(() => {
-            alert("Your session has ended due to age restriction.");
-            localStorage.removeItem("ageRestriction");
-            auth.signOut();
-          }, timeLeft);
+          const timer = setTimeout(handleSessionEnd, timeLeft);
+          return () => clearTimeout(timer);
         }
       }
-    };
+    }
+  }, [ageVerified, isMinor]);
 
-    checkRestriction();
-    // Re-check periodically in case of tab focus changes or local storage updates
-    const interval = setInterval(checkRestriction, 60000);
-    return () => clearInterval(interval);
-  }, []);
+  const handleAgeVerified = (isVerified, isMinor) => {
+    setAgeVerified(isVerified);
+    if (isMinor) {
+      setIsMinor(true);
+      setShowDisclaimer(true);
+    }
+  };
+
+  const handleDisclaimerAccepted = () => {
+    setShowDisclaimer(false);
+  };
+
+  const handleCategoriesSelected = () => {
+    setCategoriesSelected(true);
+  };
+
+  const handleCloseModal = () => {
+    setShowTimeoutModal(false);
+    window.location.reload();
+  };
+
+  if (!ageVerified) {
+    return <AgeVerification onAgeVerified={handleAgeVerified} />;
+  }
+
+  if (showDisclaimer) {
+    return <Disclaimer onDisclaimerAccepted={handleDisclaimerAccepted} />;
+  }
+
+  if (!categoriesSelected) {
+    return <CategoryPicker onCategoriesSelected={handleCategoriesSelected} />;
+  }
 
   return (
     <div>
+      <SessionTimeoutModal show={showTimeoutModal} onClose={handleCloseModal} />
       <Switch>
-        {!user ?
+        {!user ? (
           <>
             <Route path="/" exact component={HomePage} />
             <Route path="/signIn" exact render={(routeProps) => <SignInPage {...routeProps} method="signIn" />} />
             <Route path="/signUp" exact render={(routeProps) => <SignInPage {...routeProps} method="signUp" />} />
             <Redirect to="/" />
           </>
-          :
+        ) : (
           <>
             <Route path="/movies" exact component={MoviesPage} />
             <Route path="/category/action" exact render={(routeProps) => <CategoryPage {...routeProps} type="fetchActionMovies" genre="Action Movies" />} />
@@ -64,11 +112,10 @@ function App() {
             <Route path="/category/documentaries" exact render={(routeProps) => <CategoryPage {...routeProps} type="fetchDocumentaries" genre="Documentaries" />} />
             <Redirect to="/movies" />
           </>
-        }
+        )}
       </Switch>
     </div>
-  )
+  );
 }
-
 
 export default App;
