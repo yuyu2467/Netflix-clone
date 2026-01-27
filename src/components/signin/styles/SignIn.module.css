@@ -147,6 +147,10 @@ input[type="checkbox"] {
     font-size: 30px;
     cursor: pointer;
     display: block;
+    background: none;
+    border: none;
+    padding: 0;
+    color: inherit;
 }
 
 @media screen and (max-width: 600px) {
