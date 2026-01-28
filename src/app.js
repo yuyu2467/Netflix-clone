@@ -7,9 +7,25 @@ import CategoryPage from "./pages/categorypage/CategoryPage";
 import SignInPage from "./pages/signinpage/SignInPage";
 import { UserContext } from "./contexts/UserContext";
 import auth from "./firebase/firebaseConfig";
+import AgeVerification from "./components/ageverification/AgeVerification";
+import CategoryPicker from "./components/categorypicker/CategoryPicker";
 
 function App() {
   let user = useContext(UserContext);
+  const [ageVerified, setAgeVerified] = React.useState(
+    () => !!localStorage.getItem("ageVerified")
+  );
+  const [categoriesSelected, setCategoriesSelected] = React.useState(
+    () => !!localStorage.getItem("selectedCategories")
+  );
+
+  const handleAgeVerified = () => {
+    setAgeVerified(true);
+  };
+
+  const handleCategoriesSelected = () => {
+    setCategoriesSelected(true);
+  };
 
   React.useEffect(() => {
     const checkRestriction = () => {
@@ -40,6 +56,14 @@ function App() {
     const interval = setInterval(checkRestriction, 60000);
     return () => clearInterval(interval);
   }, []);
+
+  if (!ageVerified) {
+    return <AgeVerification onAgeVerified={handleAgeVerified} />;
+  }
+
+  if (!categoriesSelected) {
+    return <CategoryPicker onCategoriesSelected={handleCategoriesSelected} />;
+  }
 
   return (
     <div>
