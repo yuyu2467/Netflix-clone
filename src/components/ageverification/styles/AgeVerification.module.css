@@ -1,0 +1,26 @@
+.ageVerificationContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background-color: #141414;
+}
+
+.buttonContainer {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 20px;
+}
+
+.disclaimer {
+  text-align: center;
+}
+
+.disclaimer h2 {
+  margin-bottom: 20px;
+}
+
+.disclaimer p {
+  margin-bottom: 20px;
+  color: white;
+}
