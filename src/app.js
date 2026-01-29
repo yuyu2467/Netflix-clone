@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useState, useEffect } from "react";
 import { Route, Switch, Redirect } from "react-router-dom";
 import "./App.css";
 import MoviesPage from "./pages/moviespage/MoviesPage";
@@ -7,39 +7,66 @@ import CategoryPage from "./pages/categorypage/CategoryPage";
 import SignInPage from "./pages/signinpage/SignInPage";
 import { UserContext } from "./contexts/UserContext";
 import auth from "./firebase/firebaseConfig";
+import AgeVerification from "./components/ageverification/AgeVerification";
+import CategorySelection from "./components/categoryselection/CategorySelection";
 
 function App() {
   let user = useContext(UserContext);
+  const [ageVerified, setAgeVerified] = useState(!!localStorage.getItem('ageVerified'));
+  const [categoriesSelected, setCategoriesSelected] = useState(!!localStorage.getItem('selectedCategories'));
 
-  React.useEffect(() => {
+  useEffect(() => {
     const checkRestriction = () => {
       const restrictionData = localStorage.getItem("ageRestriction");
       if (restrictionData) {
-        const { startTime } = JSON.parse(restrictionData);
-        const currentTime = new Date().getTime();
-        const timeElapsed = currentTime - startTime;
-        const thirtyMinutes = 30 * 60 * 1000;
+        const { isMinor, startTime } = JSON.parse(restrictionData);
+        if (isMinor) {
+          const currentTime = new Date().getTime();
+          const timeElapsed = currentTime - startTime;
+          const thirtyMinutes = 30 * 60 * 1000;
 
-        if (timeElapsed >= thirtyMinutes) {
-          alert("Your session has ended due to age restriction.");
-          localStorage.removeItem("ageRestriction");
-          auth.signOut();
-        } else {
-          const timeLeft = thirtyMinutes - timeElapsed;
-          setTimeout(() => {
+          if (timeElapsed >= thirtyMinutes) {
             alert("Your session has ended due to age restriction.");
             localStorage.removeItem("ageRestriction");
+            localStorage.removeItem("ageVerified");
+            localStorage.removeItem("selectedCategories");
             auth.signOut();
-          }, timeLeft);
+          } else {
+            const timeLeft = thirtyMinutes - timeElapsed;
+            setTimeout(() => {
+              alert("Your session has ended due to age restriction.");
+              localStorage.removeItem("ageRestriction");
+              localStorage.removeItem("ageVerified");
+              localStorage.removeItem("selectedCategories");
+              auth.signOut();
+            }, timeLeft);
+          }
         }
       }
     };
 
-    checkRestriction();
-    // Re-check periodically in case of tab focus changes or local storage updates
-    const interval = setInterval(checkRestriction, 60000);
-    return () => clearInterval(interval);
-  }, []);
+    if (ageVerified) {
+      checkRestriction();
+      const interval = setInterval(checkRestriction, 60000);
+      return () => clearInterval(interval);
+    }
+  }, [ageVerified]);
+
+  const handleAgeVerified = () => {
+    setAgeVerified(true);
+  };
+
+  const handleCategoriesSelected = () => {
+    setCategoriesSelected(true);
+  };
+
+  if (!ageVerified) {
+    return <AgeVerification onAgeVerified={handleAgeVerified} />;
+  }
+
+  if (!categoriesSelected) {
+    return <CategorySelection onCategoriesSelected={handleCategoriesSelected} />;
+  }
 
   return (
     <div>
