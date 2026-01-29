@@ -1,0 +1,56 @@
+.categorySelection {
+  max-width: 600px;
+  margin: 0 auto;
+  background-color: rgba(0, 0, 0, 0.8);
+  padding: 50px;
+  border-radius: 4px;
+  color: white;
+  text-align: center;
+}
+
+.categorySelection h1 {
+  font-size: 2rem;
+  margin-bottom: 20px;
+}
+
+.categorySelection p {
+  font-size: 1rem;
+  margin-bottom: 30px;
+}
+
+.categoryGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+.categoryCard {
+  background-color: #333;
+  padding: 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  border: 2px solid transparent;
+}
+
+.categoryCard.selected {
+  background-color: #e50914;
+  border-color: #fff;
+}
+
+.categorySelection__btn {
+  padding: 15px 30px;
+  border-radius: 4px;
+  border: none;
+  background-color: #e50914;
+  color: white;
+  font-size: 1rem;
+  cursor: pointer;
+  margin-top: 20px;
+}
+
+.categorySelection__btn:disabled {
+  background-color: #555;
+  cursor: not-allowed;
+}
