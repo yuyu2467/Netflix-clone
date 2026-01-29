@@ -143,6 +143,15 @@ input[type="checkbox"] {
     padding: 15px 20px;
 }
 
+.notice {
+    background: #004666;
+    border-radius: 4px;
+    font-size: 14px;
+    margin: 0 0 23px;
+    color: white;
+    padding: 15px 20px;
+}
+
 .error__close {
     font-size: 30px;
     cursor: pointer;

@@ -11,6 +11,7 @@ function Login(props) {
   let [age, setAge] = useState("");
   let [checked, setChecked] = useState(false);
   let [error, setError] = useState(undefined);
+  let [ageNotice, setAgeNotice] = useState(undefined);
 
   const showError = (error) => {
     setError(error);
@@ -42,7 +43,7 @@ function Login(props) {
           startTime: currentTime
         };
         localStorage.setItem("ageRestriction", JSON.stringify(restrictionData));
-        alert("You will be logged out automatically after 30 mins due to age restriction.");
+        setAgeNotice("You will be logged out automatically after 30 mins due to age restriction.");
       } else {
         localStorage.removeItem("ageRestriction");
       }
@@ -66,6 +67,12 @@ function Login(props) {
   return (
     <div className={styles.signIn} onSubmit={handleSubmit}>
       <h1>{props.method === "signIn" ? "Sign In" : "Sign Up"}</h1>
+
+      {ageNotice && (
+        <p className={styles.notice} role="alert">
+          {ageNotice}
+        </p>
+      )}
 
       {error && (
         <p className={styles.error}>
