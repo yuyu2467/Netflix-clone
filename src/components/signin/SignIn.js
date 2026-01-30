@@ -68,34 +68,47 @@ function Login(props) {
       <h1>{props.method === "signIn" ? "Sign In" : "Sign Up"}</h1>
 
       {error && (
-        <p className={styles.error}>
-          <span onClick={() => setError("")} className={styles.error__close}>
+        <p className={styles.error} role="alert">
+          <button
+            type="button"
+            onClick={() => setError("")}
+            className={styles.error__close}
+            aria-label="Close error message"
+          >
             &#215;
-          </span>
+          </button>
           {error}{" "}
         </p>
       )}
 
       <form className={styles.signIn__form}>
+        <label htmlFor="email" className={styles.visuallyHidden}>Email</label>
         <input
+          id="email"
           type="email"
           placeholder="Email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
+        <label htmlFor="password" className={styles.visuallyHidden}>Password</label>
         <input
+          id="password"
           type="password"
           placeholder="Password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
         {props.method === "signUp" && (
-          <input
-            type="number"
-            placeholder="Age"
-            value={age}
-            onChange={(e) => setAge(e.target.value)}
-          />
+          <>
+            <label htmlFor="age" className={styles.visuallyHidden}>Age</label>
+            <input
+              id="age"
+              type="number"
+              placeholder="Age"
+              value={age}
+              onChange={(e) => setAge(e.target.value)}
+            />
+          </>
         )}
 
         <button className={styles.signIn_btn}>
@@ -104,14 +117,14 @@ function Login(props) {
       </form>
 
       <div className={styles.rememberMe}>
-        <div>
+        <label>
           <input
             type="checkbox"
             defaultChecked={checked}
             onChange={handleCheck}
           />
           <span>Remember me</span>
-        </div>
+        </label>
         <p>Need help?</p>
       </div>
 
@@ -131,7 +144,7 @@ function Login(props) {
         <p>
           This page is protected by Google reCAPTCHA to ensure you're not a bot.
         </p>
-        <button style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', textDecoration: 'underline', padding: 0 }}>Learn More.</button>
+        <button className={styles.reCaptcha_btn}>Learn More.</button>
       </div>
     </div>
   );
