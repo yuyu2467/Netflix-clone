@@ -31,7 +31,13 @@ function Nav(props) {
 
     const handleLogOut = () => {
         auth.signOut()
-            .then(() => props.history.push("/"))
+            .then(() => {
+                sessionStorage.removeItem("ageVerified");
+                sessionStorage.removeItem("selectedCategories");
+                sessionStorage.removeItem("ageRestriction");
+                props.history.push("/");
+                window.location.reload();
+            })
             .catch((err) => console.log(err));
     }
     return (

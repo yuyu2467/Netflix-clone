@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useState, useEffect } from "react";
 import { Route, Switch, Redirect } from "react-router-dom";
 import "./App.css";
 import MoviesPage from "./pages/moviespage/MoviesPage";
@@ -7,13 +7,18 @@ import CategoryPage from "./pages/categorypage/CategoryPage";
 import SignInPage from "./pages/signinpage/SignInPage";
 import { UserContext } from "./contexts/UserContext";
 import auth from "./firebase/firebaseConfig";
+import Onboarding from "./components/onboarding/Onboarding";
 
 function App() {
   let user = useContext(UserContext);
+  const [onboardingComplete, setOnboardingComplete] = useState(
+    sessionStorage.getItem("ageVerified") === "true" &&
+    JSON.parse(sessionStorage.getItem("selectedCategories") || "[]").length >= 3
+  );
 
-  React.useEffect(() => {
+  useEffect(() => {
     const checkRestriction = () => {
-      const restrictionData = localStorage.getItem("ageRestriction");
+      const restrictionData = sessionStorage.getItem("ageRestriction");
       if (restrictionData) {
         const { startTime } = JSON.parse(restrictionData);
         const currentTime = new Date().getTime();
@@ -22,24 +27,38 @@ function App() {
 
         if (timeElapsed >= thirtyMinutes) {
           alert("Your session has ended due to age restriction.");
-          localStorage.removeItem("ageRestriction");
+          sessionStorage.removeItem("ageRestriction");
+          sessionStorage.removeItem("ageVerified");
+          sessionStorage.removeItem("selectedCategories");
           auth.signOut();
+          window.location.reload(); // Force reload to show onboarding again if needed
         } else {
           const timeLeft = thirtyMinutes - timeElapsed;
-          setTimeout(() => {
+          const timer = setTimeout(() => {
             alert("Your session has ended due to age restriction.");
-            localStorage.removeItem("ageRestriction");
+            sessionStorage.removeItem("ageRestriction");
+            sessionStorage.removeItem("ageVerified");
+            sessionStorage.removeItem("selectedCategories");
             auth.signOut();
+            window.location.reload();
           }, timeLeft);
+          return () => clearTimeout(timer);
         }
       }
     };
 
-    checkRestriction();
+    const cleanup = checkRestriction();
     // Re-check periodically in case of tab focus changes or local storage updates
     const interval = setInterval(checkRestriction, 60000);
-    return () => clearInterval(interval);
-  }, []);
+    return () => {
+      if (cleanup) cleanup();
+      clearInterval(interval);
+    };
+  }, [user]);
+
+  if (!onboardingComplete) {
+    return <Onboarding onComplete={() => setOnboardingComplete(true)} />;
+  }
 
   return (
     <div>
