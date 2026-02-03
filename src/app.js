@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useState } from "react";
 import { Route, Switch, Redirect } from "react-router-dom";
 import "./App.css";
 import MoviesPage from "./pages/moviespage/MoviesPage";
@@ -7,9 +7,13 @@ import CategoryPage from "./pages/categorypage/CategoryPage";
 import SignInPage from "./pages/signinpage/SignInPage";
 import { UserContext } from "./contexts/UserContext";
 import auth from "./firebase/firebaseConfig";
+import Onboarding from "./components/onboarding/Onboarding";
 
 function App() {
   let user = useContext(UserContext);
+  const [isOnboardingComplete, setIsOnboardingComplete] = useState(
+    !!sessionStorage.getItem("ageVerified") && !!sessionStorage.getItem("selectedCategories")
+  );
 
   React.useEffect(() => {
     const checkRestriction = () => {
@@ -23,23 +27,23 @@ function App() {
         if (timeElapsed >= thirtyMinutes) {
           alert("Your session has ended due to age restriction.");
           localStorage.removeItem("ageRestriction");
+          sessionStorage.removeItem("ageVerified");
+          sessionStorage.removeItem("selectedCategories");
+          setIsOnboardingComplete(false);
           auth.signOut();
-        } else {
-          const timeLeft = thirtyMinutes - timeElapsed;
-          setTimeout(() => {
-            alert("Your session has ended due to age restriction.");
-            localStorage.removeItem("ageRestriction");
-            auth.signOut();
-          }, timeLeft);
         }
       }
     };
 
     checkRestriction();
     // Re-check periodically in case of tab focus changes or local storage updates
-    const interval = setInterval(checkRestriction, 60000);
+    const interval = setInterval(checkRestriction, 10000); // Check every 10 seconds for better responsiveness
     return () => clearInterval(interval);
   }, []);
+
+  if (!isOnboardingComplete) {
+    return <Onboarding onComplete={() => setIsOnboardingComplete(true)} />;
+  }
 
   return (
     <div>
