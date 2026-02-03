@@ -144,6 +144,10 @@ input[type="checkbox"] {
 }
 
 .error__close {
+    background: none;
+    border: none;
+    padding: 0;
+    color: inherit;
     font-size: 30px;
     cursor: pointer;
     display: block;
