@@ -1,6 +1,7 @@
-import React, { useContext } from "react";
+import React, { useContext, useState } from "react";
 import { Route, Switch, Redirect } from "react-router-dom";
 import "./App.css";
+import Onboarding from "./components/onboarding/Onboarding";
 import MoviesPage from "./pages/moviespage/MoviesPage";
 import HomePage from "./pages/homepage/HomePage";
 import CategoryPage from "./pages/categorypage/CategoryPage";
@@ -10,6 +11,9 @@ import auth from "./firebase/firebaseConfig";
 
 function App() {
   let user = useContext(UserContext);
+  const [isOnboardingComplete, setIsOnboardingComplete] = useState(
+    sessionStorage.getItem("ageVerified") === "true"
+  );
 
   React.useEffect(() => {
     const checkRestriction = () => {
@@ -40,6 +44,10 @@ function App() {
     const interval = setInterval(checkRestriction, 60000);
     return () => clearInterval(interval);
   }, []);
+
+  if (!isOnboardingComplete) {
+    return <Onboarding onComplete={() => setIsOnboardingComplete(true)} />;
+  }
 
   return (
     <div>
